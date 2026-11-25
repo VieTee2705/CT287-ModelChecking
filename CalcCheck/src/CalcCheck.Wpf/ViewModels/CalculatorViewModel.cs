@@ -3,13 +3,22 @@ using System.Windows.Input;
 using CalcCheck.Core.Abstractions;
 using CalcCheck.Core.Automata;
 using CalcCheck.Core.Engine;
-using CalcCheck.Core.Lexing;
 using CalcCheck.Core.Parsing;
 using CalcCheck.Wpf.Commands;
 
 namespace CalcCheck.Wpf.ViewModels;
 
 public sealed record TokenDisplayRow(int Index, string Type, string Lexeme, int Position);
+
+/// <summary>
+/// Một mục trong danh sách Lịch sử tính toán (hiển thị ở Normal Mode giống Windows Calculator).
+/// </summary>
+public sealed record CalculationHistoryItem(
+    string ExpressionText,
+    string ExpressionWithEquals,
+    string ResultText,
+    string Timestamp,
+    bool IsError);
 
 public sealed class CalculatorViewModel : ViewModelBase
 {
@@ -20,7 +29,7 @@ public sealed class CalculatorViewModel : ViewModelBase
     private UiState _currentState = UiState.S0_INIT;
     private string _stateDescription = "S0_INIT — Trạng thái khởi tạo, sẵn sàng nhận biểu thức mới.";
     private string? _errorMessage;
-    private bool _isInspectorVisible = true;
+    private bool _isInspectorVisible;
     private PresetDemo? _selectedPreset;
     private string _timingSummary = "Sẵn sàng | Zero-Eval Engine: Pure DFA + LL(1) O(n)";
 
@@ -60,6 +69,10 @@ public sealed class CalculatorViewModel : ViewModelBase
         private set => SetProperty(ref _errorMessage, value);
     }
 
+    /// <summary>
+    /// Cho biết ứng dụng đang ở Dev Mode (true) hay Normal Mode (false).
+    /// Giữ tên thuộc tính IsInspectorVisible tương thích 100% với bộ kiểm thử xUnit hiện có.
+    /// </summary>
     public bool IsInspectorVisible
     {
         get => _isInspectorVisible;
@@ -67,12 +80,27 @@ public sealed class CalculatorViewModel : ViewModelBase
         {
             if (SetProperty(ref _isInspectorVisible, value))
             {
+                OnPropertyChanged(nameof(IsDevMode));
+                OnPropertyChanged(nameof(IsNormalMode));
                 OnPropertyChanged(nameof(InspectorToggleLabel));
+                OnPropertyChanged(nameof(ModeSubtitle));
             }
         }
     }
 
+    public bool IsDevMode
+    {
+        get => _isInspectorVisible;
+        set => IsInspectorVisible = value;
+    }
+
+    public bool IsNormalMode => !_isInspectorVisible;
+
     public string InspectorToggleLabel => IsInspectorVisible ? "Inspector Mode: ON" : "Inspector Mode: OFF";
+
+    public string ModeSubtitle => IsDevMode
+        ? "Dev Mode — Trực quan hóa Otomat DFA & Bộ phân tích cú pháp LL(1)"
+        : "Standard — Máy tính cá nhân";
 
     public PresetDemo? SelectedPreset
     {
@@ -86,9 +114,13 @@ public sealed class CalculatorViewModel : ViewModelBase
         private set => SetProperty(ref _timingSummary, value);
     }
 
+    public bool HasHistory => CalculationHistory.Count > 0;
+    public bool IsHistoryEmpty => CalculationHistory.Count == 0;
+
     public IReadOnlyList<PresetDemo> Presets => _engine.Presets;
     public IReadOnlyList<FirstFollowRow> FirstFollowRows { get; }
 
+    public ObservableCollection<CalculationHistoryItem> CalculationHistory { get; } = new();
     public ObservableCollection<TransitionRecord> DfaHistory { get; } = new();
     public ObservableCollection<TokenDisplayRow> Tokens { get; } = new();
     public ObservableCollection<ParseTraceStep> LL1Trace { get; } = new();
@@ -96,7 +128,11 @@ public sealed class CalculatorViewModel : ViewModelBase
 
     public ICommand KeyPressCommand { get; }
     public ICommand ToggleInspectorCommand { get; }
+    public ICommand SetNormalModeCommand { get; }
+    public ICommand SetDevModeCommand { get; }
     public ICommand RunSelectedPresetCommand { get; }
+    public ICommand ClearHistoryCommand { get; }
+    public ICommand UseHistoryItemCommand { get; }
 
     public CalculatorViewModel() : this(new CalculatorEngine())
     {
@@ -110,19 +146,44 @@ public sealed class CalculatorViewModel : ViewModelBase
 
         KeyPressCommand = new RelayCommand(p => HandleKeyParameter(p?.ToString() ?? string.Empty));
         ToggleInspectorCommand = new RelayCommand(_ => IsInspectorVisible = !IsInspectorVisible);
+        SetNormalModeCommand = new RelayCommand(_ => IsDevMode = false);
+        SetDevModeCommand = new RelayCommand(_ => IsDevMode = true);
+
         RunSelectedPresetCommand = new RelayCommand(_ =>
         {
             if (SelectedPreset is not null)
             {
-                ApplySnapshot(_engine.RunPreset(SelectedPreset));
+                var snap = _engine.RunPreset(SelectedPreset);
+                ApplySnapshot(snap, recordHistory: true);
             }
         });
 
-        ApplySnapshot(_engine.CurrentSnapshot);
+        ClearHistoryCommand = new RelayCommand(_ =>
+        {
+            CalculationHistory.Clear();
+            NotifyHistoryChanged();
+        });
+
+        UseHistoryItemCommand = new RelayCommand(param =>
+        {
+            if (param is CalculationHistoryItem item && !string.IsNullOrWhiteSpace(item.ExpressionText))
+            {
+                var snap = _engine.EvaluateRawExpression(item.ExpressionText);
+                ApplySnapshot(snap, recordHistory: false);
+            }
+        });
+
+        ApplySnapshot(_engine.CurrentSnapshot, recordHistory: false);
     }
 
-    public void SendEvent(InputEvent evt, string payload = "") =>
-        ApplySnapshot(_engine.HandleInput(evt, payload));
+    public void SendEvent(InputEvent evt, string payload = "")
+    {
+        var snap = _engine.HandleInput(evt, payload);
+        var recordToHistory = evt == InputEvent.EQUALS &&
+                              snap.CurrentState is UiState.S6_RESULT or UiState.S7_ERROR &&
+                              !string.IsNullOrWhiteSpace(snap.Expression);
+        ApplySnapshot(snap, recordToHistory);
+    }
 
     private void HandleKeyParameter(string key)
     {
@@ -161,14 +222,27 @@ public sealed class CalculatorViewModel : ViewModelBase
         }
     }
 
-    private void ApplySnapshot(EngineSnapshot snapshot)
+    private void ApplySnapshot(EngineSnapshot snapshot, bool recordHistory)
     {
-        DisplayExpression = string.IsNullOrEmpty(snapshot.Expression) ? "Nhập biểu thức..." : snapshot.Expression;
+        DisplayExpression = string.IsNullOrEmpty(snapshot.Expression) ? string.Empty : snapshot.Expression;
         DisplayResult = snapshot.DisplayValue;
         CurrentState = snapshot.CurrentState;
         ErrorMessage = snapshot.ErrorMessage;
 
-        // Cập nhật bảng lịch sử UI DFA (hiển thị mới nhất ở cuối)
+        if (recordHistory && !string.IsNullOrWhiteSpace(snapshot.Expression))
+        {
+            var isErr = snapshot.CurrentState == UiState.S7_ERROR;
+            var resText = isErr ? (snapshot.ErrorMessage ?? snapshot.DisplayValue) : snapshot.DisplayValue;
+            CalculationHistory.Insert(0, new CalculationHistoryItem(
+                snapshot.Expression,
+                $"{snapshot.Expression} =",
+                resText,
+                DateTime.Now.ToString("HH:mm:ss"),
+                isErr));
+            NotifyHistoryChanged();
+        }
+
+        // Cập nhật bảng lịch sử UI DFA
         DfaHistory.Clear();
         foreach (var item in snapshot.DfaHistory)
         {
@@ -202,6 +276,12 @@ public sealed class CalculatorViewModel : ViewModelBase
         var status = snapshot.CurrentState == UiState.S7_ERROR ? "LỖI [S7_ERROR]" : "OK";
         TimingSummary =
             $"Trạng thái: {status} | O(n) — Lex: {t.LexMs:F3} ms | Parse LL(1): {t.ParseMs:F3} ms | Eval: {t.EvalMs:F3} ms | Zero-Eval Engine";
+    }
+
+    private void NotifyHistoryChanged()
+    {
+        OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(IsHistoryEmpty));
     }
 
     private static string DescribeState(UiState state) => state switch

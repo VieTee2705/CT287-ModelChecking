@@ -4,44 +4,45 @@
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- Màu chủ đạo hiện đại cho ứng dụng CalcCheck -->
-            <SolidColorBrush x:Key="BgDarkBrush" Color="#0F172A" />
-            <SolidColorBrush x:Key="SurfaceBrush" Color="#1E293B" />
-            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#273449" />
-            <SolidColorBrush x:Key="BorderBrushSubtle" Color="#334155" />
-            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC" />
-            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8" />
-            <SolidColorBrush x:Key="AccentBlueBrush" Color="#2563EB" />
-            <SolidColorBrush x:Key="AccentGreenBrush" Color="#16A34A" />
-            <SolidColorBrush x:Key="AccentRedBrush" Color="#DC2626" />
-            <SolidColorBrush x:Key="AccentAmberBrush" Color="#D97706" />
+            <!-- Bảng màu Sáng chuẩn Windows 11 Calculator (Fluent Light Theme) -->
+            <SolidColorBrush x:Key="BgLightBrush" Color="#F3F3F3" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="BorderBrushSubtle" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#111827" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#64748B" />
+            <SolidColorBrush x:Key="AccentBlueBrush" Color="#0067C0" />
+            <SolidColorBrush x:Key="AccentGreenBrush" Color="#107C41" />
+            <SolidColorBrush x:Key="AccentRedBrush" Color="#C42B1C" />
 
-            <!-- Style nút bấm máy tính -->
+            <!-- Phím số (Trắng sáng, viền mảnh tinh tế giống Windows 11) -->
             <Style x:Key="CalcKeyStyle" TargetType="Button">
-                <Setter Property="Background" Value="#334155" />
-                <Setter Property="Foreground" Value="#F8FAFC" />
-                <Setter Property="FontSize" Value="18" />
+                <Setter Property="Background" Value="#FFFFFF" />
+                <Setter Property="Foreground" Value="#111827" />
+                <Setter Property="BorderBrush" Value="#E2E8F0" />
+                <Setter Property="FontFamily" Value="Segoe UI" />
+                <Setter Property="FontSize" Value="19" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Margin" Value="4" />
+                <Setter Property="Margin" Value="3.5" />
                 <Setter Property="Height" Value="52" />
                 <Setter Property="Cursor" Value="Hand" />
-                <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="Bd"
                                     Background="{TemplateBinding Background}"
-                                    CornerRadius="8"
-                                    BorderBrush="#475569"
+                                    CornerRadius="7"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="1">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#F8FAFC" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#CBD5E1" />
                                 </Trigger>
                                 <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Bd" Property="Opacity" Value="0.72" />
+                                    <Setter TargetName="Bd" Property="Background" Value="#F1F5F9" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -49,22 +50,124 @@
                 </Setter>
             </Style>
 
+            <!-- Phím toán tử (+, -, *, /, ^) -->
             <Style x:Key="OpKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
-                <Setter Property="Background" Value="#1D4ED8" />
+                <Setter Property="Background" Value="#F8FAFC" />
+                <Setter Property="Foreground" Value="#0067C0" />
+                <Setter Property="BorderBrush" Value="#CBD5E1" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="7"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#EFF6FF" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#93C5FD" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#DBEAFE" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
+            <!-- Phím chức năng ( (, ), ⌫ ) -->
             <Style x:Key="ActionKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
-                <Setter Property="Background" Value="#475569" />
+                <Setter Property="Background" Value="#F8FAFC" />
+                <Setter Property="Foreground" Value="#334155" />
+                <Setter Property="BorderBrush" Value="#E2E8F0" />
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="7"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#F1F5F9" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#CBD5E1" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#E2E8F0" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
+            <!-- Phím AC (Xóa sạch) -->
             <Style x:Key="ClearKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
-                <Setter Property="Background" Value="#B91C1C" />
+                <Setter Property="Background" Value="#FEF2F2" />
+                <Setter Property="Foreground" Value="#C42B1C" />
+                <Setter Property="BorderBrush" Value="#FECACA" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="7"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FEE2E2" />
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FCA5A5" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#FECACA" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
+            <!-- Phím '=' (Màu xanh dương Windows 11 Accent) -->
             <Style x:Key="EqualsKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
-                <Setter Property="Background" Value="#15803D" />
+                <Setter Property="Background" Value="#0067C0" />
+                <Setter Property="Foreground" Value="#FFFFFF" />
+                <Setter Property="BorderBrush" Value="#005A9E" />
                 <Setter Property="FontSize" Value="22" />
                 <Setter Property="Height" Value="54" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="7"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#005A9E" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#004C87" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

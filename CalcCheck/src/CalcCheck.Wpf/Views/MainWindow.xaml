@@ -3,14 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="clr-namespace:CalcCheck.Wpf.Converters"
         xmlns:vm="clr-namespace:CalcCheck.Wpf.ViewModels"
-        Title="CalcCheck — CT287 Hybrid Formal Calculator (DFA + LL(1))"
-        Width="1080"
+        Title="CalcCheck — Máy tính cá nhân (Normal Mode &amp; CT287 Dev Mode)"
+        Width="1060"
         Height="680"
-        MinWidth="420"
-        MinHeight="620"
+        MinWidth="720"
+        MinHeight="610"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgDarkBrush}"
+        Background="{StaticResource BgLightBrush}"
         Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.DataContext>
@@ -19,10 +20,11 @@
 
     <Window.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
         <conv:StringNotEmptyToVisibilityConverter x:Key="StrToVis" />
         <conv:UiStateToBrushConverter x:Key="StateToBrush" />
 
-        <!-- Style gọn sạch cho DataGrid trong Inspector -->
+        <!-- Style bảng dữ liệu sáng đẹp cho Dev Mode -->
         <Style x:Key="InspectorGridStyle" TargetType="DataGrid">
             <Setter Property="AutoGenerateColumns" Value="False" />
             <Setter Property="IsReadOnly" Value="True" />
@@ -31,135 +33,233 @@
             <Setter Property="CanUserReorderColumns" Value="False" />
             <Setter Property="HeadersVisibility" Value="Column" />
             <Setter Property="GridLinesVisibility" Value="Horizontal" />
-            <Setter Property="HorizontalGridLinesBrush" Value="#334155" />
-            <Setter Property="Background" Value="#0F172A" />
-            <Setter Property="Foreground" Value="#F8FAFC" />
-            <Setter Property="RowBackground" Value="#1E293B" />
-            <Setter Property="AlternatingRowBackground" Value="#243146" />
-            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#E2E8F0" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#111827" />
+            <Setter Property="RowBackground" Value="#FFFFFF" />
+            <Setter Property="AlternatingRowBackground" Value="#F8FAFC" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="FontFamily" Value="Consolas" />
             <Setter Property="FontSize" Value="12.5" />
-            <Setter Property="RowHeight" Value="26" />
+            <Setter Property="RowHeight" Value="28" />
         </Style>
 
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#0F172A" />
-            <Setter Property="Foreground" Value="#94A3B8" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Background" Value="#F1F5F9" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="8,6" />
-            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
             <Setter Property="BorderThickness" Value="0,0,1,1" />
         </Style>
 
         <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="Padding" Value="6,4" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="VerticalAlignment" Value="Center" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#EFF6FF" />
+                    <Setter Property="Foreground" Value="#0067C0" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
 
     <DockPanel>
-        <!-- Thanh tiêu đề & điều khiển chế độ học thuật -->
+        <!-- THANH TIÊU ĐỀ & CHUYỂN ĐỔI CHẾ ĐỘ (NORMAL MODE / DEV MODE) -->
         <Border DockPanel.Dock="Top"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource BorderBrushSubtle}"
                 BorderThickness="0,0,0,1"
-                Padding="14,10">
+                Padding="16,10">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
+                <!-- Tên ứng dụng & Phụ đề chế độ -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="CalcCheck"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="#38BDF8" />
-                    <TextBlock Text="  |  CT287 Model Checking — Hybrid DFA + LL(1) Calculator"
-                               FontSize="13"
-                               VerticalAlignment="Center"
-                               Foreground="{StaticResource TextSecondaryBrush}" />
+                    <Border Background="#0067C0"
+                            CornerRadius="6"
+                            Width="28"
+                            Height="28"
+                            Margin="0,0,10,0">
+                        <TextBlock Text="∑"
+                                   Foreground="White"
+                                   FontWeight="Bold"
+                                   FontSize="15"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="CalcCheck"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#111827" />
+                        <TextBlock Text="{Binding ModeSubtitle}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
                 </StackPanel>
 
+                <!-- Cụm điều khiển Preset (chỉ hiện ở Dev Mode) & Công tắc Normal / Dev Mode -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ComboBox Width="255"
-                              Height="30"
-                              Margin="0,0,8,0"
-                              ItemsSource="{Binding Presets}"
-                              SelectedItem="{Binding SelectedPreset}"
-                              DisplayMemberPath="Title"
-                              VerticalContentAlignment="Center"
-                              ToolTip="Chọn biểu thức mẫu kiểm chứng để trình diễn nhanh" />
-                    <Button Content="Chạy Demo"
-                            Command="{Binding RunSelectedPresetCommand}"
-                            Height="30"
-                            Padding="12,0"
-                            Margin="0,0,10,0"
-                            Background="#0284C7"
-                            Foreground="White"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Cursor="Hand" />
-                    <Button Content="{Binding InspectorToggleLabel}"
-                            Command="{Binding ToggleInspectorCommand}"
-                            Height="30"
-                            Padding="12,0"
-                            Background="#334155"
-                            Foreground="#F8FAFC"
-                            FontWeight="SemiBold"
-                            BorderBrush="#475569"
+                    <!-- Thanh chọn Preset Demo (Chỉ hiển thị trong Dev Mode) -->
+                    <StackPanel Orientation="Horizontal"
+                                Visibility="{Binding IsDevMode, Converter={StaticResource BoolToVis}}"
+                                Margin="0,0,14,0">
+                        <ComboBox Width="250"
+                                  Height="30"
+                                  Margin="0,0,6,0"
+                                  ItemsSource="{Binding Presets}"
+                                  SelectedItem="{Binding SelectedPreset}"
+                                  DisplayMemberPath="Title"
+                                  VerticalContentAlignment="Center"
+                                  ToolTip="Chọn kịch bản mẫu CT287 để trình diễn nhanh" />
+                        <Button Content="Chạy Demo"
+                                Command="{Binding RunSelectedPresetCommand}"
+                                Height="30"
+                                Padding="12,0"
+                                Background="#0067C0"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                BorderThickness="0"
+                                Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Bộ công tắc chuyển chế độ Normal Mode | Dev Mode kiểu Windows 11 Pill -->
+                    <Border Background="#F1F5F9"
+                            BorderBrush="#CBD5E1"
                             BorderThickness="1"
-                            Cursor="Hand" />
+                            CornerRadius="7"
+                            Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Nút Normal Mode -->
+                            <Button Content="Normal Mode"
+                                    Command="{Binding SetNormalModeCommand}"
+                                    Height="26"
+                                    Padding="12,0"
+                                    Cursor="Hand"
+                                    ToolTip="Giao diện máy tính cá nhân chuẩn — Chỉ hiển thị Lịch sử tính toán">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="#475569" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsNormalMode}" Value="True">
+                                                <Setter Property="Background" Value="#0067C0" />
+                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <!-- Nút Dev Mode -->
+                            <Button Content="Dev Mode"
+                                    Command="{Binding SetDevModeCommand}"
+                                    Height="26"
+                                    Padding="12,0"
+                                    Cursor="Hand"
+                                    ToolTip="Chế độ học thuật CT287 — Hiển thị UI DFA, Lexer Tokens, LL(1) Stack Trace &amp; Cây AST">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Foreground" Value="#475569" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDevMode}" Value="True">
+                                                <Setter Property="Background" Value="#0067C0" />
+                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Thanh trạng thái dưới cùng -->
+        <!-- Thanh trạng thái kỹ thuật O(n) dưới cùng (Chỉ hiện trong Dev Mode) -->
         <Border DockPanel.Dock="Bottom"
+                Visibility="{Binding IsDevMode, Converter={StaticResource BoolToVis}}"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource BorderBrushSubtle}"
                 BorderThickness="0,1,0,0"
-                Padding="14,7">
+                Padding="16,6">
             <TextBlock Text="{Binding TimingSummary}"
                        FontFamily="Consolas"
                        FontSize="12"
                        Foreground="{StaticResource TextSecondaryBrush}" />
         </Border>
 
-        <!-- Nội dung chính: Trái = Máy tính | Phải = Academic Inspector -->
-        <Grid Margin="12">
+        <!-- VÙNG NỘI DUNG CHÍNH: TRÁI = MÁY TÍNH | PHẢI = HISTORY (NORMAL) HOẶC INSPECTOR (DEV) -->
+        <Grid Margin="14">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="375" />
+                <ColumnDefinition Width="380" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- PANEL TRÁI: MÁY TÍNH CÁ NHÂN -->
+            <!-- ======================= CỘT TRÁI: MÁY TÍNH CÁ NHÂN ======================= -->
             <Border Grid.Column="0"
                     Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource BorderBrushSubtle}"
                     BorderThickness="1"
-                    CornerRadius="12"
+                    CornerRadius="10"
                     Padding="14">
                 <DockPanel>
-                    <!-- Màn hình hiển thị & Trạng thái UI DFA -->
+                    <!-- Màn hình hiển thị kiểu Windows 11 Calculator -->
                     <Border DockPanel.Dock="Top"
-                            Background="#0B1220"
-                            BorderBrush="#334155"
+                            Background="#F8FAFC"
+                            BorderBrush="#E2E8F0"
                             BorderThickness="1"
-                            CornerRadius="10"
-                            Padding="12"
+                            CornerRadius="8"
+                            Padding="14,10"
                             Margin="0,0,0,10">
                         <StackPanel>
-                            <DockPanel Margin="0,0,0,6">
+                            <!-- Huy hiệu trạng thái UI DFA (Chỉ hiện khi bật Dev Mode) -->
+                            <DockPanel Margin="0,0,0,6"
+                                       Visibility="{Binding IsDevMode, Converter={StaticResource BoolToVis}}">
                                 <Border DockPanel.Dock="Left"
                                         Background="{Binding CurrentState, Converter={StaticResource StateToBrush}}"
-                                        CornerRadius="5"
+                                        CornerRadius="4"
                                         Padding="8,2">
                                     <TextBlock Text="{Binding CurrentState}"
                                                FontFamily="Consolas"
-                                               FontSize="11.5"
+                                               FontSize="11"
                                                FontWeight="Bold"
                                                Foreground="White" />
                                 </Border>
@@ -170,48 +270,47 @@
                                            Foreground="{StaticResource TextSecondaryBrush}" />
                             </DockPanel>
 
-                            <!-- Chuỗi biểu thức -->
+                            <!-- Dòng biểu thức phía trên -->
                             <TextBlock Text="{Binding DisplayExpression}"
-                                       FontFamily="Consolas"
                                        FontSize="15"
-                                       Foreground="#94A3B8"
+                                       MinHeight="22"
+                                       Foreground="#64748B"
                                        TextAlignment="Right"
                                        TextTrimming="CharacterEllipsis"
                                        ToolTip="{Binding DisplayExpression}"
-                                       Margin="0,4,0,2" />
+                                       Margin="0,2,0,2" />
 
-                            <!-- Giá trị kết quả lớn -->
+                            <!-- Dòng kết quả chính lớn đậm -->
                             <TextBlock Text="{Binding DisplayResult}"
-                                       FontFamily="Consolas"
-                                       FontSize="30"
+                                       FontSize="34"
                                        FontWeight="Bold"
-                                       Foreground="#F8FAFC"
+                                       Foreground="#111827"
                                        TextAlignment="Right"
                                        TextTrimming="CharacterEllipsis"
                                        ToolTip="{Binding DisplayResult}" />
                         </StackPanel>
                     </Border>
 
-                    <!-- Banner cảnh báo lỗi & Phản ví dụ (chỉ hiện khi có lỗi) -->
+                    <!-- Khung thông báo lỗi nhẹ nhàng rõ nét khi biểu thức vi phạm -->
                     <Border DockPanel.Dock="Top"
                             Visibility="{Binding ErrorMessage, Converter={StaticResource StrToVis}}"
-                            Background="#450A0A"
-                            BorderBrush="#DC2626"
+                            Background="#FEF2F2"
+                            BorderBrush="#FCA5A5"
                             BorderThickness="1"
-                            CornerRadius="8"
+                            CornerRadius="7"
                             Padding="10,7"
                             Margin="0,0,0,10">
                         <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="#FCA5A5"
+                                   Foreground="#B91C1C"
                                    FontSize="12"
                                    TextWrapping="Wrap" />
                     </Border>
 
-                    <!-- Nút '=' lớn đặt cố định ở đáy bàn phím trái -->
+                    <!-- Nút '=' lớn màu xanh Windows 11 đặt cố định dưới đáy -->
                     <Button DockPanel.Dock="Bottom"
                             Content="="
                             Style="{StaticResource EqualsKeyStyle}"
-                            Margin="4,8,4,0"
+                            Margin="3.5,6,3.5,0"
                             Command="{Binding KeyPressCommand}"
                             CommandParameter="=" />
 
@@ -245,38 +344,143 @@
                 </DockPanel>
             </Border>
 
-            <!-- PANEL PHẢI: ACADEMIC INSPECTOR MODE (4 TAB) -->
+            <!-- ======================= CỘT PHẢI (CHẾ ĐỘ 1): NORMAL MODE — CHỈ HIỆN HISTORY ======================= -->
             <Border Grid.Column="1"
-                    Visibility="{Binding IsInspectorVisible, Converter={StaticResource BoolToVis}}"
+                    Visibility="{Binding IsNormalMode, Converter={StaticResource BoolToVis}}"
                     Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource BorderBrushSubtle}"
                     BorderThickness="1"
-                    CornerRadius="12"
+                    CornerRadius="10"
                     Margin="12,0,0,0"
-                    Padding="12">
+                    Padding="16">
+                <DockPanel>
+                    <!-- Tiêu đề khung History & Nút xóa lịch sử -->
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="Lịch sử (History)"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="#111827"
+                                   VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right"
+                                Content="Xóa lịch sử"
+                                Command="{Binding ClearHistoryCommand}"
+                                Visibility="{Binding HasHistory, Converter={StaticResource BoolToVis}}"
+                                HorizontalAlignment="Right"
+                                Padding="10,4"
+                                Background="#F1F5F9"
+                                Foreground="#475569"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                Cursor="Hand" />
+                    </DockPanel>
+
+                    <!-- Thông báo khi chưa có lịch sử -->
+                    <StackPanel VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding IsHistoryEmpty, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Chưa có lịch sử tính toán"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#64748B"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,4" />
+                        <TextBlock Text="Các phép tính sau khi nhấn '=' sẽ được lưu tại đây."
+                                   FontSize="12.5"
+                                   Foreground="#94A3B8"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Danh sách các phép tính trong History (bấm vào để nạp lại biểu thức) -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding HasHistory, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding CalculationHistory}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.UseHistoryItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Cursor="Hand"
+                                            Margin="0,0,0,8"
+                                            HorizontalContentAlignment="Stretch"
+                                            ToolTip="Bấm để nạp lại phép tính này">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Card"
+                                                        Background="#F8FAFC"
+                                                        BorderBrush="#E2E8F0"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="14,10">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Card" Property="Background" Value="#EFF6FF" />
+                                                        <Setter TargetName="Card" Property="BorderBrush" Value="#BFDBFE" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Top"
+                                                       Text="{Binding Timestamp}"
+                                                       FontSize="11"
+                                                       Foreground="#94A3B8"
+                                                       HorizontalAlignment="Left" />
+                                            <StackPanel HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding ExpressionWithEquals}"
+                                                           FontSize="13.5"
+                                                           Foreground="#64748B"
+                                                           TextAlignment="Right"
+                                                           Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding ResultText}"
+                                                           FontSize="20"
+                                                           FontWeight="Bold"
+                                                           Foreground="#111827"
+                                                           TextAlignment="Right"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ======================= CỘT PHẢI (CHẾ ĐỘ 2): DEV MODE — 4 TAB HỌC THUẬT + HISTORY ======================= -->
+            <Border Grid.Column="1"
+                    Visibility="{Binding IsDevMode, Converter={StaticResource BoolToVis}}"
+                    Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrushSubtle}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Margin="12,0,0,0"
+                    Padding="14">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top"
-                               Text="Academic Inspector — Trực quan hóa Mô hình Hình thức CT287"
+                               Text="Dev Mode — Trực quan hóa Mô hình Hình thức CT287 (DFA &amp; LL(1) Inspector)"
                                FontSize="14"
                                FontWeight="Bold"
-                               Foreground="#E2E8F0"
-                               Margin="0,0,0,8" />
+                               Foreground="#111827"
+                               Margin="0,0,0,10" />
 
-                    <TabControl Background="#0F172A"
-                                BorderBrush="#334155"
+                    <TabControl Background="#FFFFFF"
+                                BorderBrush="#E2E8F0"
                                 Padding="6">
                         <!-- TAB 1: UI CONTROL DFA -->
                         <TabItem Header="1. UI DFA (8 States)">
                             <DockPanel Margin="4">
                                 <Border DockPanel.Dock="Top"
-                                        Background="#1E293B"
-                                        BorderBrush="#334155"
+                                        Background="#F8FAFC"
+                                        BorderBrush="#E2E8F0"
                                         BorderThickness="1"
                                         CornerRadius="6"
                                         Padding="10,8"
                                         Margin="0,0,0,8">
                                     <TextBlock Text="{Binding StateDescription}"
-                                               Foreground="#E2E8F0"
+                                               Foreground="#1E293B"
+                                               FontWeight="SemiBold"
                                                FontSize="12.5"
                                                TextWrapping="Wrap" />
                                 </Border>
@@ -301,7 +505,7 @@
                             <DockPanel Margin="4">
                                 <TextBlock DockPanel.Dock="Top"
                                            Text="Luồng Token sinh bởi DfaLexer (Regex: NUM = [0-9]+(\.[0-9]+)? | Toán tử đơn | Kết thúc EOF '$')"
-                                           Foreground="#94A3B8"
+                                           Foreground="#64748B"
                                            FontSize="12"
                                            Margin="0,0,0,8" />
 
@@ -337,8 +541,9 @@
                                 </DataGrid>
 
                                 <Expander Grid.Row="1"
-                                          Header="Xem tập FIRST / FOLLOW (tính bằng Lặp điểm bất động — Fixed-Point Iteration)"
-                                          Foreground="#38BDF8"
+                                          Header="Xem tập FIRST / FOLLOW (tính tự động bằng Lặp điểm bất động — Fixed-Point Iteration)"
+                                          Foreground="#0067C0"
+                                          FontWeight="SemiBold"
                                           Margin="0,8,0,0">
                                     <DataGrid ItemsSource="{Binding FirstFollowRows}"
                                               Style="{StaticResource InspectorGridStyle}"
@@ -359,22 +564,22 @@
                             <DockPanel Margin="4">
                                 <TextBlock DockPanel.Dock="Top"
                                            Text="Cây cú pháp trừu tượng (AST) bảo toàn ưu tiên toán tử &amp; kết hợp trái (+,-,*,/) / phải (^), kèm giá trị từng cây con:"
-                                           Foreground="#94A3B8"
+                                           Foreground="#64748B"
                                            FontSize="12"
                                            TextWrapping="Wrap"
                                            Margin="0,0,0,8" />
 
                                 <TreeView ItemsSource="{Binding AstRoots}"
-                                          Background="#0B1220"
-                                          Foreground="#F8FAFC"
-                                          BorderBrush="#334155"
+                                          Background="#F8FAFC"
+                                          Foreground="#111827"
+                                          BorderBrush="#E2E8F0"
                                           BorderThickness="1"
-                                          Padding="8">
+                                          Padding="10">
                                     <TreeView.ItemContainerStyle>
                                         <Style TargetType="TreeViewItem">
                                             <Setter Property="IsExpanded" Value="True" />
-                                            <Setter Property="Foreground" Value="#F8FAFC" />
-                                            <Setter Property="Margin" Value="0,2" />
+                                            <Setter Property="Foreground" Value="#111827" />
+                                            <Setter Property="Margin" Value="0,3" />
                                         </Style>
                                     </TreeView.ItemContainerStyle>
                                     <TreeView.ItemTemplate>
@@ -383,17 +588,75 @@
                                                 <TextBlock Text="{Binding Header}"
                                                            FontFamily="Consolas"
                                                            FontSize="13.5"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="#38BDF8" />
+                                                           FontWeight="Bold"
+                                                           Foreground="#0067C0" />
                                                 <TextBlock Text="   " />
                                                 <TextBlock Text="{Binding ValueBadge}"
                                                            FontFamily="Consolas"
                                                            FontSize="12.5"
-                                                           Foreground="#4ADE80" />
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#107C41" />
                                             </StackPanel>
                                         </HierarchicalDataTemplate>
                                     </TreeView.ItemTemplate>
                                 </TreeView>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- TAB 5: LỊCH SỬ TÍNH TOÁN (HISTORY) -->
+                        <TabItem Header="5. Lịch sử (History)">
+                            <DockPanel Margin="6">
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <TextBlock Text="Các phép tính đã thực hiện trong phiên:"
+                                               Foreground="#64748B"
+                                               FontSize="12"
+                                               VerticalAlignment="Center" />
+                                    <Button DockPanel.Dock="Right"
+                                            Content="Xóa lịch sử"
+                                            Command="{Binding ClearHistoryCommand}"
+                                            Visibility="{Binding HasHistory, Converter={StaticResource BoolToVis}}"
+                                            HorizontalAlignment="Right"
+                                            Padding="8,3"
+                                            Background="#F1F5F9"
+                                            Foreground="#475569"
+                                            BorderBrush="#CBD5E1"
+                                            BorderThickness="1"
+                                            Cursor="Hand" />
+                                </DockPanel>
+
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding CalculationHistory}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#F8FAFC"
+                                                        BorderBrush="#E2E8F0"
+                                                        BorderThickness="1"
+                                                        CornerRadius="6"
+                                                        Padding="12,8"
+                                                        Margin="0,0,0,6">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Left"
+                                                                   Text="{Binding Timestamp}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="#94A3B8"
+                                                                   VerticalAlignment="Center" />
+                                                        <StackPanel HorizontalAlignment="Right">
+                                                            <TextBlock Text="{Binding ExpressionWithEquals}"
+                                                                       FontSize="12.5"
+                                                                       Foreground="#64748B"
+                                                                       TextAlignment="Right" />
+                                                            <TextBlock Text="{Binding ResultText}"
+                                                                       FontSize="16"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="#111827"
+                                                                       TextAlignment="Right" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
                             </DockPanel>
                         </TabItem>
                     </TabControl>

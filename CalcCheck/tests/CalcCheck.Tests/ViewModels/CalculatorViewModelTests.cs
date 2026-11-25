@@ -40,16 +40,39 @@ public sealed class CalculatorViewModelTests
 
     [Fact]
     [Trait("Requirement", "FR-05")]
-    public void ToggleInspectorCommand_SwitchesVisibilityAndButtonLabel()
+    public void NormalAndDevModeCommands_SwitchModesAndRecordHistoryCleanly()
     {
-        var mockEngine = CreateMockEngine(out _);
-        var vm = new CalculatorViewModel(mockEngine.Object);
+        var engine = new CalculatorEngine();
+        var vm = new CalculatorViewModel(engine);
 
-        Assert.True(vm.IsInspectorVisible);
+        // Mặc định khởi động ở Normal Mode (chỉ hiện History giống Windows Calculator)
+        Assert.True(vm.IsNormalMode);
+        Assert.False(vm.IsDevMode);
+        Assert.True(vm.IsHistoryEmpty);
+
+        // Chuyển sang Dev Mode
+        vm.SetDevModeCommand.Execute(null);
+        Assert.True(vm.IsDevMode);
+        Assert.False(vm.IsNormalMode);
         Assert.Equal("Inspector Mode: ON", vm.InspectorToggleLabel);
 
-        vm.ToggleInspectorCommand.Execute(null);
-        Assert.False(vm.IsInspectorVisible);
+        // Tính 2 + 3 = 5 → tự động lưu vào CalculationHistory
+        vm.KeyPressCommand.Execute("2");
+        vm.KeyPressCommand.Execute("+");
+        vm.KeyPressCommand.Execute("3");
+        vm.KeyPressCommand.Execute("=");
+
+        Assert.True(vm.HasHistory);
+        Assert.Single(vm.CalculationHistory);
+        Assert.Equal("2+3 =", vm.CalculationHistory[0].ExpressionWithEquals);
+        Assert.Equal("5", vm.CalculationHistory[0].ResultText);
+
+        // Xóa lịch sử và chuyển về Normal Mode
+        vm.ClearHistoryCommand.Execute(null);
+        Assert.True(vm.IsHistoryEmpty);
+
+        vm.SetNormalModeCommand.Execute(null);
+        Assert.True(vm.IsNormalMode);
         Assert.Equal("Inspector Mode: OFF", vm.InspectorToggleLabel);
     }
 
