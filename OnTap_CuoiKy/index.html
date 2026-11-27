@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CT287 – Hệ thống Ôn tập Lý thuyết & Giải Bài tập Tự luận Cuối kỳ</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-badge">CT287</div>
+      <div class="brand-text">
+        <h1>Model Checking</h1>
+        <p>Ôn thi Tự luận Cuối kỳ</p>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-header">
+        <span>Tiến độ ôn tập</span>
+        <strong id="progress-percent">0%</strong>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-meta" id="progress-meta">0 / 0 bài tập đã nắm vững</div>
+    </div>
+
+    <div class="nav-group-label">CHẾ ĐỘ HỌC TẬP</div>
+    <nav class="main-nav">
+      <button class="nav-btn active" data-view="overview">
+        <span class="nav-icon">🧭</span>
+        <span>Tổng quan & Cheat Sheet</span>
+      </button>
+      <button class="nav-btn" data-view="theory">
+        <span class="nav-icon">📚</span>
+        <span>Lý thuyết 5 Chuyên đề</span>
+      </button>
+      <button class="nav-btn" data-view="solvers">
+        <span class="nav-icon">⚡</span>
+        <span>Máy Giải Bài tập Tự động</span>
+      </button>
+      <button class="nav-btn" data-view="exercises">
+        <span class="nav-icon">✍️</span>
+        <span>Luyện Bài tập Tự luận</span>
+      </button>
+      <button class="nav-btn" data-view="quiz">
+        <span class="nav-icon">🎯</span>
+        <span>Trắc nghiệm Bẫy Lý thuyết</span>
+      </button>
+    </nav>
+
+    <div class="nav-group-label">TRUY CẬP NHANH 5 MIỀN THI</div>
+    <div class="topic-shortcuts">
+      <button class="topic-pill" data-topic-jump="t1">1. Sets & Proofs</button>
+      <button class="topic-pill" data-topic-jump="t2">2. DFA, NFA & Regex</button>
+      <button class="topic-pill" data-topic-jump="t3">3. CFG & LL(1) Parser</button>
+      <button class="topic-pill" data-topic-jump="t4">4. Expression Trees</button>
+      <button class="topic-pill" data-topic-jump="t5">5. Turing Machine</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-secondary btn-sm" id="btn-reset-progress" title="Xóa đánh dấu tiến độ">Đặt lại tiến độ</button>
+      <button class="btn-secondary btn-sm" id="btn-toggle-theme" title="Đổi giao diện Sáng/Tối">🌗 Giao diện</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="global-search" placeholder="Tìm nhanh công thức, định nghĩa, bài tập (vd: ε-closure, FIRST, FOLLOW, phản chứng, a^n b^n)..." />
+        <button class="search-clear" id="search-clear" style="display:none">✕</button>
+      </div>
+      <div class="topbar-actions">
+        <span class="exam-tag">5 Miền Kiến Thức Thi Chính</span>
+      </div>
+    </header>
+
+    <!-- Search Results Overlay -->
+    <div class="search-results-panel" id="search-results-panel" style="display:none">
+      <div class="search-results-header">
+        <h3 id="search-results-title">Kết quả tìm kiếm</h3>
+        <button class="btn-secondary btn-sm" id="close-search-btn">Đóng</button>
+      </div>
+      <div id="search-results-list" class="search-results-list"></div>
+    </div>
+
+    <main class="content-area" id="content-area">
+      <!-- VIEW 1: OVERVIEW & CHEAT SHEET -->
+      <section class="view-section active" id="view-overview">
+        <div class="hero-banner">
+          <div>
+            <span class="badge-pill">Học phần CT287 – ĐH Cần Thơ (CTU)</span>
+            <h2>Hệ thống Ôn tập Lý thuyết & Giải Bài tập Tự luận Cuối kỳ</h2>
+            <p>Tổng hợp đầy đủ từ 8 bộ slide bài giảng gốc (GV Lâm Hoài Bảo, Stanford CS103, Stanford CS143 & Goddard). Tích hợp công cụ giải từng bước cho <strong>Sets & Proofs</strong>, <strong>DFA/NFA/RE</strong>, <strong>CFG & LL(1) Parser</strong>, <strong>Expression Trees</strong> và <strong>Turing Machine</strong>.</p>
+          </div>
+          <div class="hero-quick-btns">
+            <button class="btn-primary" onclick="switchView('solvers')">⚡ Mở Máy Giải Bài tập</button>
+            <button class="btn-outline-light" onclick="switchView('exercises')">✍️ Luyện Đề Tự luận</button>
+          </div>
+        </div>
+
+        <div class="domain-cards-grid" id="overview-domain-cards"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>📊 Bảng So sánh Phân cấp Ngôn ngữ & Mô hình Tính toán (Trọng tâm Lý thuyết)</h3>
+            <span class="sub-badge">Regular ⊂ CFL ⊂ Decidable ⊂ Recognizable ⊂ All Languages</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Finite Automata (DFA / NFA / NFA-ε / RE)</th>
+                  <th>Context-Free Grammar (CFG / LL(1) Parser)</th>
+                  <th>Turing Machine (TM)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Lớp ngôn ngữ</strong></td>
+                  <td>Ngôn ngữ chính quy (<em>Regular Languages</em>)</td>
+                  <td>Ngôn ngữ phi ngữ cảnh (<em>Context-Free Languages</em>)</td>
+                  <td>Ngôn ngữ Turing-nhận dạng / Khả quyết</td>
+                </tr>
+                <tr>
+                  <td><strong>Cơ chế Bộ nhớ</strong></td>
+                  <td><strong>Hữu hạn</strong> (chỉ nhớ trạng thái hiện tại, không đếm vô hạn được)</td>
+                  <td><strong>Ngăn xếp (Stack / Đệ quy)</strong> (đếm khớp 2 phía hoặc cấu trúc lồng nhau)</td>
+                  <td><strong>Băng vô hạn 2 chiều</strong> (đọc/ghi/di chuyển trái phải tùy ý)</td>
+                </tr>
+                <tr>
+                  <td><strong>Ngôn ngữ điển hình</strong></td>
+                  <td><code>(a∪b)*aa(a∪b)*</code>, số <code>b</code> chia 3 dư 2, từ khóa <code>then</code>, Email</td>
+                  <td><code>0ⁿ1ⁿ</code>, Palindrome, <code>#₀(w) = #₁(w)</code>, biểu thức ngoặc & toán học</td>
+                  <td><code>aⁿbⁿcⁿ</code>, <code>ww</code>, số Fibonacci nhất phân/thập phân, mọi thuật toán</td>
+                </tr>
+                <tr>
+                  <td><strong>Giới hạn (Không nhận dạng được)</strong></td>
+                  <td><code>0ⁿ1ⁿ</code>, dấu ngoặc cân bằng, cấu trúc đệ quy</td>
+                  <td><code>aⁿbⁿcⁿ</code>, <code>{ww | w ∈ {a,b}*}</code></td>
+                  <td>Bài toán Dừng (<em>Halting Problem</em>) và hầu hết các ngôn ngữ bất khả tính</td>
+                </tr>
+                <tr>
+                  <td><strong>Thuật toán cốt lõi khi thi</strong></td>
+                  <td>Phép bù DFA, Subset Construction, ε-closure, Thompson, State Elimination (GNFA)</td>
+                  <td>Consistency & Completeness, Khử đệ quy trái, Left Factoring, FIRST/FOLLOW, Bảng LL(1), Stack Trace</td>
+                  <td>Lập trình 6 lệnh CS103 (<code>Move</code>, <code>Write</code>, <code>Goto</code>, <code>Return</code>, <code>If</code>, <code>If Not</code>), tránh bẫy <code>Blank</code> giữa băng</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>⚡ Tờ Công thức & Quy tắc Nhớ Nhanh Trước Giờ Thi (Quick Cheat Sheet)</h3>
+          </div>
+          <div class="cheatsheet-grid" id="cheatsheet-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: THEORY BY 5 TOPICS -->
+      <section class="view-section" id="view-theory">
+        <div class="section-header-bar">
+          <div>
+            <h2>📚 Lý thuyết Trọng tâm & Khung Trình bày Tự luận (5 Chuyên đề)</h2>
+            <p>Chọn từng miền kiến thức bên dưới để xem định nghĩa chuẩn từ slide, thuật toán từng bước và các cảnh báo bẫy mất điểm.</p>
+          </div>
+        </div>
+        <div class="subtabs" id="theory-subtabs">
+          <button class="subtab-btn active" data-topic="t1">1. Set & Proofs</button>
+          <button class="subtab-btn" data-topic="t2">2. DFA, NFA & Regex</button>
+          <button class="subtab-btn" data-topic="t3">3. CFG & LL(1) Parser</button>
+          <button class="subtab-btn" data-topic="t4">4. Expression Trees</button>
+          <button class="subtab-btn" data-topic="t5">5. Turing Machine</button>
+        </div>
+        <div id="theory-content-container"></div>
+      </section>
+
+      <!-- VIEW 3: INTERACTIVE SOLVERS -->
+      <section class="view-section" id="view-solvers">
+        <div class="section-header-bar">
+          <div>
+            <h2>⚡ Máy Giải Bài tập Tương tác Từng bước (Step-by-Step Solvers)</h2>
+            <p>Nhập đề bài bất kỳ hoặc nạp các bài mẫu từ Slide bài giảng để xem ngay lời giải tự luận chi tiết từng bước.</p>
+          </div>
+        </div>
+
+        <div class="subtabs" id="solver-subtabs">
+          <button class="subtab-btn active" data-solver="s1">1. Kiểm tra Quan hệ & Chứng minh</button>
+          <button class="subtab-btn" data-solver="s2">2. NFA / NFA-ε → DFA & Mô phỏng</button>
+          <button class="subtab-btn" data-solver="s3">3. CFG → FIRST, FOLLOW & LL(1) Trace</button>
+          <button class="subtab-btn" data-solver="s4">4. Cây Biểu thức (Expression Tree)</button>
+          <button class="subtab-btn" data-solver="s5">5. Mô phỏng Máy Turing (CS103)</button>
+        </div>
+
+        <!-- SOLVER 1: SETS & RELATIONS -->
+        <div class="solver-pane active" id="solver-s1">
+          <div class="solver-grid">
+            <div class="card solver-input-card">
+              <div class="card-header">
+                <h3>Nhập Tập hợp & Quan hệ R</h3>
+                <div class="preset-group">
+                  <button class="btn-chip" onclick="loadRelationPreset('mod2')">Mẫu Slide 13 (mod 2)</button>
+                  <button class="btn-chip" onclick="loadRelationPreset('equiv')">Quan hệ tương đương</button>
+                  <button class="btn-chip" onclick="loadRelationPreset('not_trans')">Vi phạm bắc cầu</button>
+                  <button class="btn-chip" onclick="loadRelationPreset('divides')">Quan hệ ước số</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tập hợp nền A (các phần tử cách nhau bởi dấu phẩy):</label>
+                <input type="text" id="rel-set-a" value="0, 1, 2, 3" />
+              </div>
+              <div class="form-group">
+                <label>Các cặp có thứ tự của quan hệ R ⊆ A × A (dạng <code>(a,b)</code> hoặc mỗi dòng <code>a,b</code>):</label>
+                <textarea id="rel-pairs" rows="4">(0,0), (1,1), (2,2), (3,3), (0,2), (2,0), (1,3), (3,1)</textarea>
+              </div>
+              <div class="form-group">
+                <label>Hoặc sinh tự động R từ điều kiện toán học trên A × A:</label>
+                <div class="inline-row">
+                  <select id="rel-rule-select">
+                    <option value="custom">-- Giữ nguyên danh sách cặp ở trên --</option>
+                    <option value="mod2">(a - b) chia hết cho 2 ((a - b) % 2 == 0)</option>
+                    <option value="mod3">(a - b) chia hết cho 3 ((a - b) % 3 == 0)</option>
+                    <option value="sum_even">(a + b) là số chẵn</option>
+                    <option value="leq">a ≤ b (Phản xạ, Bắc cầu, KHÔNG Đối xứng)</option>
+                    <option value="diff_leq1">|a - b| ≤ 1 (Phản xạ, Đối xứng, KHÔNG Bắc cầu)</option>
+                  </select>
+                  <button class="btn-secondary" onclick="applyRelationRule()">Sinh cặp R</button>
+                </div>
+              </div>
+              <button class="btn-primary btn-block" onclick="runRelationSolver()">🔍 Phân tích & Xuất lời giải tự luận</button>
+            </div>
+
+            <div class="card solver-output-card">
+              <div class="card-header">
+                <h3>Lời giải Tự luận Chi tiết</h3>
+              </div>
+              <div id="rel-output" class="solver-output-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOLVER 2: NFA / NFA-e -> DFA & GNFA -->
+        <div class="solver-pane" id="solver-s2">
+          <div class="solver-grid">
+            <div class="card solver-input-card">
+              <div class="card-header">
+                <h3>Thiết lập NFA / NFA-ε / DFA</h3>
+                <div class="preset-group">
+                  <button class="btn-chip" onclick="loadAutomataPreset('fa2_slide26')">Slide 26 FA2 (NFA kết thúc aa)</button>
+                  <button class="btn-chip" onclick="loadAutomataPreset('fa3_slide13')">Slide 13 FA3 (NFA-ε 5 trạng thái)</button>
+                  <button class="btn-chip" onclick="loadAutomataPreset('fa3_slide4')">Slide 4 FA3 (Thiếu a, b hoặc c)</button>
+                  <button class="btn-chip" onclick="loadAutomataPreset('mock_exam')">Đề thi thử Câu 2 (a*b*ab*)</button>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Bảng chữ cái Σ (cách dấu phẩy):</label>
+                  <input type="text" id="fa-alphabet" value="a, b" />
+                </div>
+                <div class="form-group">
+                  <label>Trạng thái bắt đầu (q₀):</label>
+                  <input type="text" id="fa-start" value="q0" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tập trạng thái chấp nhận F (cách dấu phẩy):</label>
+                <input type="text" id="fa-accept" value="q3" />
+              </div>
+              <div class="form-group">
+                <label>Danh sách cung chuyển (mỗi dòng: <code>từ, nhãn, đích1 đích2...</code> — dùng <code>eps</code> hoặc <code>ε</code> cho cung rỗng):</label>
+                <textarea id="fa-transitions" rows="7">q0, a, q1
+q0, eps, q3
+q1, b, q2
+q2, a, q0
+q2, b, q0
+q3, a, q4
+q3, b, q4
+q4, b, q3</textarea>
+              </div>
+              <div class="form-group">
+                <label>Chuỗi đầu vào w cần kiểm tra / mô phỏng (để trống = ε):</label>
+                <input type="text" id="fa-test-string" value="aba" placeholder="Nhập chuỗi w, vd: abaa" />
+              </div>
+              <div class="btn-group-row">
+                <button class="btn-primary" onclick="runAutomataSolver()">⚙️ Chuyển sang DFA & Mô phỏng chuỗi</button>
+                <button class="btn-secondary" onclick="runStateEliminationSolver()">🔗 Khử trạng thái (GNFA → Regex)</button>
+              </div>
+            </div>
+
+            <div class="card solver-output-card">
+              <div class="card-header">
+                <h3>Kết quả Biến đổi NFA/NFA-ε → DFA & Vết chạy</h3>
+              </div>
+              <div id="fa-output" class="solver-output-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOLVER 3: CFG & LL(1) PARSER -->
+        <div class="solver-pane" id="solver-s3">
+          <div class="solver-grid">
+            <div class="card solver-input-card">
+              <div class="card-header">
+                <h3>Nhập Văn phạm CFG</h3>
+                <div class="preset-group">
+                  <button class="btn-chip" onclick="loadCfgPreset('expr_ll1')">Biểu thức số học LL(1)</button>
+                  <button class="btn-chip" onclick="loadCfgPreset('slide162_paren')">Slide 162 (E Op E)</button>
+                  <button class="btn-chip" onclick="loadCfgPreset('slide284_num')">Slide 284 (Signed Num)</button>
+                  <button class="btn-chip" onclick="loadCfgPreset('left_rec')">Văn phạm có Đệ quy trái</button>
+                  <button class="btn-chip" onclick="loadCfgPreset('mock_q3')">Đề thi thử Câu 3</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Các luật sinh CFG (mỗi dòng dạng <code>A -> X Y | Z</code>, các ký hiệu cách nhau bởi khoảng trắng, dùng <code>eps</code> hoặc <code>ε</code> cho chuỗi rỗng):</label>
+                <textarea id="cfg-rules" rows="7">E -> T E'
+E' -> + T E' | eps
+T -> F T'
+T' -> * F T' | eps
+F -> ( E ) | id</textarea>
+              </div>
+              <div class="form-group">
+                <label>Chuỗi Token cần chạy Stack Trace LL(1) (các token cách nhau bởi khoảng trắng):</label>
+                <input type="text" id="cfg-input-tokens" value="id + id * id" placeholder="vd: id + id * id" />
+              </div>
+              <div class="btn-group-row">
+                <button class="btn-primary" onclick="runLL1Solver()">🚀 Tính FIRST, FOLLOW, Bảng LL(1) & Stack Trace</button>
+                <button class="btn-secondary" onclick="eliminateLeftRecursionUI()">🔄 Tự động Khử Đệ quy trái</button>
+              </div>
+            </div>
+
+            <div class="card solver-output-card">
+              <div class="card-header">
+                <h3>Bảng FIRST / FOLLOW, Bảng Phân tích LL(1) & Vết Ngăn xếp</h3>
+              </div>
+              <div id="cfg-output" class="solver-output-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOLVER 4: EXPRESSION TREES -->
+        <div class="solver-pane" id="solver-s4">
+          <div class="solver-grid">
+            <div class="card solver-input-card">
+              <div class="card-header">
+                <h3>Nhập Biểu thức Toán học</h3>
+                <div class="preset-group">
+                  <button class="btn-chip" onclick="loadExprPreset('slide_complex')">10 - 3 - 2 * 2 ^ 3 ^ 2 / 4</button>
+                  <button class="btn-chip" onclick="loadExprPreset('algebra')">(a + b) * c * (d + e)</button>
+                  <button class="btn-chip" onclick="loadExprPreset('mock_q4')">18 / 3 / 2 + 2 ^ 3 ^ 2 - 4 * 5</button>
+                  <button class="btn-chip" onclick="loadExprPreset('unary')">-2 ^ 2 + (10 - 4 - 2)</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Chế độ nhập:</label>
+                <select id="expr-mode">
+                  <option value="infix">Biểu thức Trung tố (Infix — hỗ trợ +, -, *, /, ^, ngoặc, dấu âm)</option>
+                  <option value="postfix">Biểu thức Hậu tố (Postfix / RPN — các token cách nhau khoảng trắng)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Biểu thức đầu vào:</label>
+                <input type="text" id="expr-input" value="10 - 3 - 2 * 2 ^ 3 ^ 2 / 4" />
+              </div>
+              <button class="btn-primary btn-block" onclick="runExpressionTreeSolver()">🌳 Dựng Cây Biểu thức, Duyệt 3 Thứ tự & Định giá</button>
+              <div class="hint-box" style="margin-top: 12px;">
+                <strong>Quy tắc độ ưu tiên chuẩn trong bài thi:</strong>
+                <code>( )</code> &gt; <code>^</code> (kết hợp <strong>phải</strong>: <code>2^3^2 = 2^(3^2) = 512</code>) &gt; dấu âm 1 ngôi <code>-</code> &gt; <code>*, /</code> (kết hợp <strong>trái</strong>: <code>18/3/2 = (18/3)/2 = 3</code>) &gt; <code>+, -</code> (kết hợp <strong>trái</strong>: <code>10-3-2 = (10-3)-2 = 5</code>).
+              </div>
+            </div>
+
+            <div class="card solver-output-card">
+              <div class="card-header">
+                <h3>Sơ đồ Cây Biểu thức (AST), Phép duyệt & Stack Trace</h3>
+              </div>
+              <div id="expr-output" class="solver-output-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOLVER 5: TURING MACHINE SIMULATOR -->
+        <div class="solver-pane" id="solver-s5">
+          <div class="solver-grid">
+            <div class="card solver-input-card">
+              <div class="card-header">
+                <h3>Lập trình Máy Turing (6 lệnh CS103 – TM.pdf)</h3>
+                <div class="preset-group">
+                  <button class="btn-chip" onclick="loadTmPreset('ab_star')">Slide 95: (ab)*</button>
+                  <button class="btn-chip" onclick="loadTmPreset('an_bn')">Slide 272: aⁿbⁿ (n ≥ 0)</button>
+                  <button class="btn-chip" onclick="loadTmPreset('eq_ab')">Slide 645: #a(w) = #b(w)</button>
+                  <button class="btn-chip" onclick="loadTmPreset('an_bn_cn')">Mở rộng: aⁿbⁿcⁿ</button>
+                  <button class="btn-chip" onclick="loadTmPreset('palindrome')">Mở rộng: Palindrome</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Chương trình Máy Turing (6 lệnh: <code>Move Left|Right</code>, <code>Write 'x'|Blank</code>, <code>Goto label</code>, <code>Return True|False</code>, <code>If sym cmd</code>, <code>If Not sym cmd</code>):</label>
+                <textarea id="tm-code" rows="13" class="code-textarea">Start:
+    If Blank Return True
+    If 'b' Return False
+    Write Blank
+
+ZipRight:
+    Move Right
+    If Not Blank Goto ZipRight
+    Move Left
+    If Not 'b' Return False
+    Write Blank
+
+ZipLeft:
+    Move Left
+    If Not Blank Goto ZipLeft
+    Move Right
+    Goto Start</textarea>
+              </div>
+              <div class="form-group">
+                <label>Chuỗi đầu vào trên băng (để trống = ε / toàn Blank):</label>
+                <input type="text" id="tm-input" value="aabb" placeholder="vd: aabb" />
+              </div>
+              <div class="btn-group-row">
+                <button class="btn-primary" onclick="runTmFullTrace()">▶️ Chạy Toàn bộ & Xuất Vết Băng</button>
+                <button class="btn-secondary" onclick="initTmStepMode()">⏯️ Khởi tạo Chạy Từng bước</button>
+                <button class="btn-secondary" id="btn-tm-step" onclick="stepTmOnce()" disabled>⏭️ Bước tiếp</button>
+              </div>
+            </div>
+
+            <div class="card solver-output-card">
+              <div class="card-header">
+                <h3>Trạng thái Băng Vô hạn & Lịch sử Thực thi</h3>
+              </div>
+              <div id="tm-output" class="solver-output-body"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ESSAY EXERCISES -->
+      <section class="view-section" id="view-exercises">
+        <div class="section-header-bar">
+          <div>
+            <h2>✍️ Ngân hàng Bài tập Tự luận & Đề Thi Mẫu Có Lời Giải Chi Tiết</h2>
+            <p>Tự nháp bài giải vào ô làm bài, sau đó đối chiếu với gợi ý và lời giải mẫu đạt điểm tối đa. Đánh dấu "Đã nắm vững" để theo dõi tiến độ.</p>
+          </div>
+          <div class="filter-bar">
+            <select id="exercise-topic-filter" onchange="renderExercises()">
+              <option value="all">Tất cả 5 miền kiến thức</option>
+              <option value="t1">1. Set and Proofs</option>
+              <option value="t2">2. DFA, NFA & Regular Expressions</option>
+              <option value="t3">3. CFG & Top-Down Parser LL(1)</option>
+              <option value="t4">4. Expression Trees</option>
+              <option value="t5">5. Turing Machine</option>
+            </select>
+            <select id="exercise-status-filter" onchange="renderExercises()">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="unmastered">Chưa nắm vững</option>
+              <option value="mastered">Đã nắm vững</option>
+            </select>
+          </div>
+        </div>
+        <div id="exercises-list" class="exercises-list"></div>
+      </section>
+
+      <!-- VIEW 5: INTERACTIVE QUIZ -->
+      <section class="view-section" id="view-quiz">
+        <div class="section-header-bar">
+          <div>
+            <h2>🎯 Trắc nghiệm Kiểm tra Nhanh & Bẫy Lý thuyết Cuối kỳ</h2>
+            <p>Các câu hỏi xoáy sâu vào những lỗi mất điểm phổ biến nhất trong bài thi tự luận và lý thuyết.</p>
+          </div>
+          <div class="quiz-score-box">
+            <span id="quiz-score-badge">Điểm: 0 / 0</span>
+            <button class="btn-secondary btn-sm" onclick="resetQuiz()">Làm lại tất cả</button>
+          </div>
+        </div>
+        <div id="quiz-container" class="quiz-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Scripts (Loaded directly without fetch so file:// works seamlessly) -->
+  <script src="js/data_theory.js"></script>
+  <script src="js/data_exercises.js"></script>
+  <script src="js/solvers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
